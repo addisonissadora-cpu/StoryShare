@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StoryShare - Share Your Stories</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-info {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            background: #f7f7f7;
+            padding: 8px 15px;
+            border-radius: 25px;
+        }
+
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            border: 2px solid #667eea;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-danger {
+            background: #e53e3e;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c53030;
+        }
+
+        .story-form {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            display: none;
+        }
+
+        .story-form.show {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .stories-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .story-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .story-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+
+        .story-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .story-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .story-meta {
+            flex: 1;
+        }
+
+        .story-author {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .story-date {
+            font-size: 0.9rem;
+            color: #718096;
+        }
+
+        .story-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #2d3748;
+        }
+
+        .story-content {
+            color: #4a5568;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .story-actions {
+            display: flex;
+            gap: 10px;
+            padding-top: 15px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .action-btn {
+            padding: 8px 15px;
+            border: none;
+            background: #f7fafc;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s ease;
+            color: #4a5568;
+        }
+
+        .action-btn:hover {
+            background: #edf2f7;
+            transform: translateY(-2px);
+        }
+
+        .action-btn.liked {
+            color: #e53e3e;
+            background: #fff5f5;
+        }
+
+        .login-prompt {
+            background: white;
+            padding: 50px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .login-prompt h2 {
+            color: #2d3748;
+            margin-bottom: 20px;
+        }
+
+        .login-prompt p {
+            color: #718096;
+            margin-bottom: 30px;
+        }
+
+        .google-signin-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 24px;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .google-signin-btn:hover {
+            border-color: #4285f4;
+            box-shadow: 0 5px 15px rgba(66, 133, 244, 0.2);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .empty-state h3 {
+            color: #4a5568;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: #718096;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        @media (max-width: 768px) {
+            .stories-container {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .story-form {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="logo">📚 StoryShare</div>
+            <div class="user-section">
+                <div id="userInfo" class="user-info">
+                    <img id="userAvatar" class="user-avatar" src="" alt="User">
+                    <span id="userName"></span>
+                </div>
+                <button id="signInBtn" class="btn btn-primary" onclick="signIn()">
+                    Sign in with Google
+                </button>
+                <button id="signOutBtn" class="btn btn-danger" style="display: none;" onclick="signOut()">
+                    Sign Out
+                </button>
+            </div>
+        </header>
+
+        <!-- Story Form -->
+        <div id="storyForm" class="story-form">
+            <h2 style="margin-bottom: 20px; color: #2d3748;">Share Your Story</h2>
+            <form onsubmit="postStory(event)">
+                <div class="form-group">
+                    <label for="storyTitle">Story Title</label>
+                    <input type="text" id="storyTitle" required placeholder="Enter your story title...">
+                </div>
+                <div class="form-group">
+                    <label for="storyContent">Your Story</label>
+                    <textarea id="storyContent" required placeholder="Share your story with the world..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    Post Story
+                </button>
+            </form>
+        </div>
+
+        <!-- Login Prompt -->
+        <div id="loginPrompt" class="login-prompt">
+            <h2>Welcome to StoryShare! 👋</h2>
+            <p>Sign in with your Google account to share your stories and connect with others.</p>
+            <button class="google-signin-btn" onclick="signIn()">
+                <svg width="20" height="20" viewBox="0 0 48 48">
+                    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                </svg>
+                Sign in with Google
+            </button>
+        </div>
+
+        <!-- Stories Container -->
+        <div id="storiesContainer" class="stories-container" style="display: none;">
+            <!-- Stories will be loaded here -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <h3>No stories yet</h3>
+            <p>Be the first to share your story!</p>
+        </div>
+
+        <!-- Loading -->
+        <div id="loading" class="loading">
+            Loading stories...
+        </div>
+    </div>
+
+    <!-- Firebase Configuration -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+
+    <script>
+        // Firebase configuration - REPLACE WITH YOUR OWN CONFIG
+        const firebaseConfig = {
+            apiKey: "AIzaSyDEXAMPLE-YOUR-API-KEY",
+            authDomain: "your-project.firebaseapp.com",
+            projectId: "your-project-id",
+            storageBucket: "your-project.appspot.com",
+            messagingSenderId: "123456789",
+            appId: "1:123456789:web:abc123def456"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        let currentUser = null;
+
+        // Auth state observer
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                currentUser = user;
+                showUserInfo(user);
+                loadStories();
+            } else {
+                currentUser = null;
+                hideUserInfo();
+                loadStories();
+            }
+        });
+
+        // Sign in with Google
+        function signIn() {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            auth.signInWithPopup(provider)
+                .then((result) => {
+                    console.log('Signed in successfully');
+                })
+                .catch((error) => {
+                    console.error('Sign in error:', error);
+                    alert('Failed to sign in. Please try again.');
+                });
+        }
+
+        // Sign out
+        function signOut() {
+            auth.signOut()
+                .then(() => {
+                    console.log('Signed out successfully');
+                })
+                .catch((error) => {
+                    console.error('Sign out error:', error);
+                });
+        }
+
+        // Show user info
+        function showUserInfo(user) {
+            document.getElementById('loginPrompt').style.display = 'none';
+            document.getElementById('storyForm').classList.add('show');
+            document.getElementById('userInfo').style.display = 'flex';
+            document.getElementById('userName').textContent = user.displayName;
+            document.getElementById('userAvatar').src = user.photoURL || '';
+            document.getElementById('signInBtn').style.display = 'none';
+            document.getElementById('signOutBtn').style.display = 'block';
+            document.getElementById('storiesContainer').style.display = 'grid';
+        }
+
+        // Hide user info
+        function hideUserInfo() {
+            document.getElementById('loginPrompt').style.display = 'block';
+            document.getElementById('storyForm').classList.remove('show');
+            document.getElementById('userInfo').style.display = 'none';
+            document.getElementById('signInBtn').style.display = 'block';
+            document.getElementById('signOutBtn').style.display = 'none';
+            document.getElementById('storiesContainer').style.display = 'grid';
+        }
+
+        // Post a story
+        function postStory(event) {
+            event.preventDefault();
+            
+            if (!currentUser) {
+                alert('Please sign in to post a story');
+                return;
+            }
+
+            const title = document.getElementById('storyTitle').value;
+            const content = document.getElementById('storyContent').value;
+
+            db.collection('stories').add({
+                title: title,
+                content: content,
+                author: currentUser.displayName,
+                authorId: currentUser.uid,
+                authorPhoto: currentUser.photoURL,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+                likes: 0,
+                likedBy: []
+            })
+            .then(() => {
+                document.getElementById('storyTitle').value = '';
+                document.getElementById('storyContent').value = '';
+                loadStories();
+                alert('Story posted successfully!');
+            })
+            .catch((error) => {
+                console.error('Error posting story:', error);
+                alert('Failed to post story. Please try again.');
+            });
+        }
+
+        // Load stories
+        function loadStories() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('emptyState').style.display = 'none';
+
+            db.collection('stories')
+                .orderBy('timestamp', 'desc')
+                .limit(20)
+                .get()
+                .then((querySnapshot) => {
+                    const container = document.getElementById('storiesContainer');
+                    container.innerHTML = '';
+                    
+                    if (querySnapshot.empty) {
+                        document.getElementById('loading').style.display = 'none';
+                        document.getElementById('emptyState').style.display = 'block';
+                        return;
+                    }
+
+                    querySnapshot.forEach((doc) => {
+                        const story = doc.data();
+                        const storyCard = createStoryCard(doc.id, story);
+                        container.appendChild(storyCard);
+                    });
+
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('emptyState').style.display = 'none';
+                })
+                .catch((error) => {
+                    console.error('Error loading stories:', error);
+                    document.getElementById('loading').style.display = 'none';
+                });
+        }
+
+        // Create story card
+        function createStoryCard(id, story) {
+            const card = document.createElement('div');
+            card.className = 'story-card';
+            
+            const date = story.timestamp ? new Date(story.timestamp.toDate()).toLocaleDateString() : 'Just now';
+            const isLiked = currentUser && story.likedBy && story.likedBy.includes(currentUser.uid);
+            
+            card.innerHTML = `
+                <div class="story-header">
+                    ${story.authorPhoto ? 
+                        `<img src="${story.authorPhoto}" class="story-avatar" style="width: 40px; height: 40px;">` :
+                        `<div class="story-avatar">${story.author ? story.author.charAt(0).toUpperCase() : 'A'}</div>`
+                    }
+                    <div class="story-meta">
+                        <div class="story-author">${story.author || 'Anonymous'}</div>
+                        <div class="story-date">${date}</div>
+                    </div>
+                </div>
+                <h3 class="story-title">${story.title}</h3>
+                <p class="story-content">${story.content}</p>
+                <div class="story-actions">
+                    <button class="action-btn ${isLiked ? 'liked' : ''}" onclick="toggleLike('${id}')">
+                        <span>${isLiked ? '❤️' : '🤍'}</span>
+                        <span>${story.likes || 0}</span>
+                    </button>
+                </div>
+            `;
+            
+            return card;
+        }
+
+        // Toggle like
+        function toggleLike(storyId) {
+            if (!currentUser) {
+                alert('Please sign in to like stories');
+                return;
+            }
+
+            const storyRef = db.collection('stories').doc(storyId);
+            
+            storyRef.get().then((doc) => {
+                if (doc.exists) {
+                    const story = doc.data();
+                    const likedBy = story.likedBy || [];
+                    const userIndex = likedBy.indexOf(currentUser.uid);
+                    
+                    if (userIndex > -1) {
+                        // Unlike
+                        likedBy.splice(userIndex, 1);
+                        storyRef.update({
+                            likes: story.likes - 1,
+                            likedBy: likedBy
+                        });
+                    } else {
+                        // Like
+                        likedBy.push(currentUser.uid);
+                        storyRef.update({
+                            likes: (story.likes || 0) + 1,
+                            likedBy: likedBy
+                        });
+                    }
+                    
+                    loadStories();
+                }
+            });
+        }
+
+        // Initial load
+        loadStories();
+    </script>
+</body>
+</html>
